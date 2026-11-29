@@ -3,6 +3,7 @@ import "./styles/app.css";
 import "./styles/systems.css";
 import "./styles/live.css";
 import "./styles/product.css";
+import "./styles/landing.css";
 import { useSession } from "./api/auth";
 import { Mark } from "./components/icons";
 import { AppNav, PublicNav } from "./components/nav";
@@ -17,7 +18,7 @@ import { RouteBuilder } from "./views/RouteBuilder";
 import { Systems } from "./views/Systems";
 
 const PUBLIC = {
-	"": <Landing />,
+	"": null,
 	signup: <Signup />,
 	login: <Login />,
 } as const;
@@ -67,6 +68,9 @@ function App() {
 	}, [checking, signedIn, view]);
 
 	const appView = isApp(view);
+
+	// The landing page brings its own full-bleed layout and nav.
+	if (view === "") return <Landing signedIn={signedIn} />;
 
 	return (
 		<div className="shell">
