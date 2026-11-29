@@ -1,9 +1,11 @@
-// Public landing page: a light, monospace page with a left index nav, a
-// carousel of product cards, then label / body sections down the page and a
-// dark console band. Static: no backend calls.
+// Public landing page: a left index nav, a carousel of product cards, then
+// numbered label / body sections and a console band. Paper background with a
+// dot grid, cyan signal accent, pill buttons, rounded "signal" cards.
+// Static: no backend calls.
 
 import type { ReactNode } from "react";
-import { Logo, Mark } from "../components/icons";
+import { Logo, Mark, type MarkName } from "../components/icons";
+import ThinkingOrb from "../vendor/ThinkingOrb";
 import {
 	AgentVisual,
 	BridgeVisual,
@@ -25,6 +27,7 @@ const NAV: [string, string][] = [
 ];
 
 const CARDS: {
+	tag: string;
 	title: string;
 	body: string;
 	cta: string;
@@ -32,6 +35,7 @@ const CARDS: {
 	visual: ReactNode;
 }[] = [
 	{
+		tag: "session_",
 		title: "Browser agents",
 		body: "One exit per run. The agent keeps the same human IP from login to checkout.",
 		cta: "Quickstart",
@@ -39,6 +43,7 @@ const CARDS: {
 		visual: <AgentVisual />,
 	},
 	{
+		tag: "pinned",
 		title: "Bridges",
 		body: "Matrix and messaging bridges hold one mobile IP for months, and fail closed if it goes.",
 		cta: "Named routes",
@@ -46,6 +51,7 @@ const CARDS: {
 		visual: <BridgeVisual />,
 	},
 	{
+		tag: "risk_",
 		title: "Risk dial",
 		body: "Trade reliability for price per site. The default is the cheapest exit that actually works.",
 		cta: "Try it",
@@ -53,6 +59,7 @@ const CARDS: {
 		visual: <RiskVisual />,
 	},
 	{
+		tag: "socks5 · http",
 		title: "Any client",
 		body: "Plain SOCKS5 and HTTP. Settings ride in the username, the key is the password. No SDK.",
 		cta: "Connect",
@@ -60,6 +67,7 @@ const CARDS: {
 		visual: <ClientVisual />,
 	},
 	{
+		tag: "localhost",
 		title: "Self-host",
 		body: "Gateway, ledger, auth and console run on one machine with your own provider accounts.",
 		cta: "Read docs",
@@ -68,20 +76,49 @@ const CARDS: {
 	},
 ];
 
-const FEATURES: [string, string][] = [
-	["Any exit", "Residential, ISP and eSIM mobile IPs. Never datacenter"],
-	["Sticky sessions", "Pin an exit per session with one username field"],
-	["Long pins", "Named routes keep one IP for months"],
+const FEATURES: [MarkName, string, string][] = [
 	[
+		"exit-residential",
+		"Any exit",
+		"Residential, ISP and eSIM mobile IPs. Never datacenter",
+	],
+	[
+		"tunnel",
+		"Sticky sessions",
+		"Pin an exit per session with one username field",
+	],
+	["exit-mobile", "Long pins", "Named routes keep one IP for months"],
+	[
+		"shield-off",
 		"Pin-loss policy",
 		"Fail closed, or fall back to the same ASN, city or country",
 	],
-	["Risk dial", "One number from 0 to 100 trades fraud score for price"],
-	["Price lookup", "Give a URL, get the cheapest exit that works there"],
-	["Health scoring", "Every exit is scored per domain from live traffic"],
-	["Reputation checks", "IPQS and Scamalytics before an exit is handed out"],
-	["Spend caps", "Per-key limits and a prepaid balance. No surprise bills"],
-	["Abuse rules", "Sensitive domains need verified accounts"],
+	[
+		"developer",
+		"Risk dial",
+		"One number from 0 to 100 trades fraud score for price",
+	],
+	[
+		"robot",
+		"Price lookup",
+		"Give a URL, get the cheapest exit that works there",
+	],
+	[
+		"shield-check",
+		"Health scoring",
+		"Every exit is scored per domain from live traffic",
+	],
+	[
+		"shield-user",
+		"Reputation checks",
+		"IPQS and Scamalytics before an exit is handed out",
+	],
+	[
+		"administrator",
+		"Spend caps",
+		"Per-key limits and a prepaid balance. No surprise bills",
+	],
+	["shield-alert", "Abuse rules", "Sensitive domains need verified accounts"],
 ];
 
 const PROVIDERS = [
@@ -139,15 +176,28 @@ function Btn({
 			{...(external ? { target: "_blank", rel: "noreferrer" } : {})}
 		>
 			{children}
-			{quiet && <span aria-hidden="true">›</span>}
+			<span aria-hidden="true" className="lp-arrow">
+				{external ? "↗" : "→"}
+			</span>
 		</a>
 	);
 }
 
-function Section({ label, children }: { label: string; children: ReactNode }) {
+function Section({
+	n,
+	label,
+	children,
+}: {
+	n: number;
+	label: string;
+	children: ReactNode;
+}) {
 	return (
 		<section className="lp-section">
-			<h2 className="lp-label">{label}</h2>
+			<h2 className="lp-label">
+				<span className="lp-label-n">{String(n).padStart(2, "0")}</span>
+				{label}
+			</h2>
 			<div className="lp-body">{children}</div>
 		</section>
 	);
@@ -157,8 +207,11 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 	return (
 		<div className="lp">
 			<aside className="lp-side">
-				<a href="#/" className="lp-logo" aria-label="humanip home">
-					<Mark name="tunnel" size={20} />
+				<a href="#/" className="lp-logo">
+					<span className="lp-logo-mark">
+						<Mark name="tunnel" size={16} />
+					</span>
+					humanip
 				</a>
 				<nav aria-label="Site" className="lp-index">
 					{NAV.map(([label, href], n) => (
@@ -166,27 +219,31 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 							key={label}
 							href={label === "Console" && signedIn ? "#/account" : href}
 						>
-							<span className="lp-n">[{n + 1}]</span> {label}
+							<span className="lp-n">.{String(n + 1).padStart(2, "0")}</span>
+							{label}
 						</a>
 					))}
 				</nav>
 				<div className="lp-foot">
 					<a href={REPO} target="_blank" rel="noreferrer">
-						<span className="lp-n">[ ]</span> GitHub
+						<span className="lp-dot" aria-hidden="true" />
+						GitHub
 					</a>
 					<a
 						href={`${REPO}/blob/main/LICENSE`}
 						target="_blank"
 						rel="noreferrer"
 					>
-						<span className="lp-n">[ ]</span> License
+						<span className="lp-dot" aria-hidden="true" />
+						License
 					</a>
 					<a
 						href={`${REPO}/blob/main/docs/abuse.md`}
 						target="_blank"
 						rel="noreferrer"
 					>
-						<span className="lp-n">[ ]</span> Acceptable use
+						<span className="lp-dot" aria-hidden="true" />
+						Acceptable use
 					</a>
 					<span className="lp-copy">MIT · 2026 humanip</span>
 				</div>
@@ -202,7 +259,13 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 			</div>
 
 			<main className="lp-main">
-				<h1 className="lp-hero">The open source proxy router for agents</h1>
+				<div className="lp-eyebrow-top">
+					<span className="lp-live" aria-hidden="true" />
+					Residential · ISP · Mobile exits
+				</div>
+				<h1 className="lp-hero">
+					The open source proxy router for <em>agents</em>
+				</h1>
 				<p className="lp-lede">
 					Send browser agents and bridges out through real residential, ISP and
 					mobile IPs. Sticky per session or pinned for months. Bring your own
@@ -212,7 +275,10 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 				<div className="lp-cards" id="product">
 					{CARDS.map((c) => (
 						<article key={c.title} className="lp-card">
-							<div className="lp-card-vis">{c.visual}</div>
+							<div className="lp-card-vis">
+								<span className="lp-tag">{c.tag}</span>
+								{c.visual}
+							</div>
 							<h3>{c.title}</h3>
 							<p>{c.body}</p>
 							<Btn href={c.href}>{c.cta}</Btn>
@@ -229,23 +295,26 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 					<Logo name="apify" size={20} label="Apify" />
 				</div>
 
-				<Section label="What is humanip?">
+				<Section n={1} label="What is humanip?">
 					<p className="lp-p">
 						humanip is an open source proxy router. It picks a non-datacenter
 						exit for every connection, keeps it as long as you need, and bills
 						what you use. <a href={DOCS}>Read the docs</a>.
 					</p>
 					<dl className="lp-features">
-						{FEATURES.map(([t, d]) => (
+						{FEATURES.map(([icon, t, d]) => (
 							<div key={t}>
-								<dt>{t}</dt>
+								<dt>
+									<Mark name={icon} size={16} />
+									{t}
+								</dt>
 								<dd>{d}</dd>
 							</div>
 						))}
 					</dl>
 				</Section>
 
-				<Section label="Get started">
+				<Section n={2} label="Get started">
 					<p className="lp-p">
 						The easiest way to start is to{" "}
 						<a href="#/signup">create an account</a>, top up a few dollars and
@@ -269,7 +338,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 				</Section>
 
 				<div id="providers">
-					<Section label="Bring your own provider">
+					<Section n={3} label="Bring your own provider">
 						<p className="lp-p">
 							Use the proxy accounts you already have. humanip routes across all
 							of them and picks per site, or you can{" "}
@@ -287,7 +356,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 				</div>
 
 				<div id="pricing">
-					<Section label="Pricing">
+					<Section n={4} label="Pricing">
 						<p className="lp-p">
 							You pay the provider's price per GB plus <b>5%</b>. Prepaid
 							credit, no subscription. Top up by card or USDC.
@@ -303,7 +372,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 					</Section>
 				</div>
 
-				<Section label="Open source">
+				<Section n={5} label="Open source">
 					<p className="lp-p">
 						The gateway, ledger, billing and console are{" "}
 						<a href={`${REPO}/blob/main/LICENSE`}>MIT licensed</a>. The live
@@ -318,6 +387,9 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
 				</Section>
 
 				<section className="lp-band">
+					<div className="lp-band-orb" aria-hidden="true">
+						<ThinkingOrb state="searching" size={220} color="#7fdfff" />
+					</div>
 					<div className="lp-eyebrow">Console</div>
 					<h2>
 						Human IPs for your agents,
